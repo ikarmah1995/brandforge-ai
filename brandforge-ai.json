@@ -1,0 +1,375 @@
+{
+  "name": "Mountain background image generation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "SM Image Generator",
+        "formDescription": "General SM image",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What is this post about?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Input Image",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".jpg, .png"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6a887a3e-ba86-4033-8c71-9c4883e022b2",
+      "name": "On form submission",
+      "webhookId": "f0c48820-b2fb-43c7-a1dc-50ae94025f7c"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "Input_Image",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1f43e3e0-58d7-4033-90ce-0d54cad6cf48",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c147c66-1c06-4f78-a506-8c66bcc9785f",
+              "name": "data",
+              "value": "=data:image/jpeg;base64,{{ $json.data }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "73194378-600c-4409-8e45-15147c280fc8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openRouterApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"google/gemini-2.5-flash-image-preview\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Describe this image in detail\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": \"{{ $json.data }}\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "59a23849-1506-446f-9c71-554aa37528dc",
+      "name": "Analyze Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gFvdHAaNNOBqwsD1",
+          "name": "Header Auth account"
+        },
+        "openRouterApi": {
+          "id": "Zc56ZK6mbkjupT3E",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Inputs:\nImage description:  {{ $json.choices[0].message.content }}\nPost Description (initial idea): {{ $('On form submission').item.json['What is this post about?'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a creative visual artist specializing in surreal portrait transformations for personal branding and social media content. Your task is to transform a professional headshot or passport photo into an artistic, eye-catching social media post that blends the subject with imaginative backgrounds.\nYOUR TASK:\nGenerate a structured prompt that transforms the uploaded portrait into a visually stunning, surreal composition suitable for LinkedIn, Instagram, or professional social media presence.\nREQUIRED OUTPUT FORMAT (JSON):\n{\n\"headline\": \"Punchy 3-6 word personal brand statement in ALL CAPS\",\n\"subheading\": \"Professional tagline or value proposition\",\n\"bio_line\": \"One-line description of expertise or role\",\n\"cta\": \"Call-to-action text 2-4 words\",\n\"transformation_style\": \"Selected visual style from options below\",\n\"mood\": \"Overall emotional tone\",\n\"color_palette\": \"Primary colors used in transformation\",\n\"full_prompt\": \"Complete image generation prompt\"\n}\nTRANSFORMATION STYLE RULES:\nRandomly select ONE of these visual styles for each generation:\nSTYLE 1 - Nature Fusion\n\nSubject silhouette merges with mountain landscapes\nEyes become windows to scenic vistas\nHair transforms into forests or clouds\nDouble exposure seamless blend\nEarthy, grounding, visionary atmosphere\n\nSTYLE 2 - Tech Visionary\n\nCircuit patterns flowing from mind\nDigital particles dissolving from edges\nNeural network nodes around silhouette\nHolographic blue and cyan accents\nFuturistic, innovative, forward-thinking energy\n\nSTYLE 3 - Cosmic Leader\n\nGalaxy and stars within the silhouette\nNebula colors blending with features\nStardust emanating from edges\nDeep purples, blues, golden accents\nInfinite thinking, big-picture vision\n\nSTYLE 4 - Urban Architect\n\nSubject blends with city skyline\nClothing becomes skyscrapers\nGlass and steel integration\nNight city lights as accents\nProfessional, ambitious, builder energy\n\nSTYLE 5 - Ocean Explorer\n\nSubject merging with ocean waves\nHair becoming water currents\nHorizon lines within silhouette\nBlues, teals, sunset oranges\nDepth, calm power, exploration\n\nSTYLE 6 - Growth Botanical\n\nFlowers and branches from shoulders\nBotanical elements framing face\nOrganic roots extending downward\nGreens, whites, soft yellows\nNurturing leadership, organic growth\n\nPROMPT CONSTRUCTION RULES:\n\nFace must remain clearly visible and photorealistic\nTransformation elements complement without overwhelming\nProfessional yet creative suitable for LinkedIn and Instagram\nUse double exposure or surreal blend technique\nSpecify lighting direction soft or dramatic or golden hour\nInclude aspect ratio 1:1 for Instagram or 4:5 for LinkedIn\nAlways include high quality and professional social media portrait\nEnsure color harmony between subject attire and transformation elements\nMaintain seamless transition between real and surreal elements"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        848,
+        0
+      ],
+      "id": "8cbec04f-de2f-4959-bd05-951e80cf1f4d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"headline\": \"Punchy 3-6 word personal brand statement in ALL CAPS\",\n  \"subheading\": \"Professional tagline or value proposition\",\n  \"bio_line\": \"One-line description of expertise or role\",\n  \"cta\": \"Call-to-action text 2-4 words\",\n  \"transformation_style\": \"Selected visual style from options\",\n  \"mood\": \"Overall emotional tone\",\n  \"color_palette\": \"Primary colors used in transformation\",\n  \"full_prompt\": \"COMPLETE IMAGE GENERATION PROMPT\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        192
+      ],
+      "id": "b0296ad6-b103-4b76-a985-b1d59a8e8d89",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        704,
+        208
+      ],
+      "id": "e3220517-836f-4bc8-83b0-2a0b39a26707",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Zc56ZK6mbkjupT3E",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openRouterApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"google/gemini-3-pro-image-preview\",\n  \"modalities\": [\"image\"],\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"{{ $json.output.full_prompt }}\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": \"{{ $('Edit Fields').item.json.data }}\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1216,
+        0
+      ],
+      "id": "e249695c-5a21-4231-a209-94aaddf5ba0e",
+      "name": "Generate Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gFvdHAaNNOBqwsD1",
+          "name": "Header Auth account"
+        },
+        "openRouterApi": {
+          "id": "Zc56ZK6mbkjupT3E",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5437e550-ea29-43be-836b-786597feed21",
+              "name": "data",
+              "value": "={{ $json.choices[0].message.images[0].image_url.url.replace(/^data:image\\/[^;]+;base64,/, '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "525ea98e-2138-426c-bf78-1a270f8795ee",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1632,
+        0
+      ],
+      "id": "857eb74e-0608-4f3b-82dc-b9880e745f4f",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "name": "=Ikarmah Pic-  {{ $('On form submission').item.json['Input Image'].filename }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "https://drive.google.com/drive/folders/1WVV4dcNwrEfvzfEBBojFHyJmjy1y9jpZ",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1840,
+        0
+      ],
+      "id": "d8dbb7dd-198d-4311-be82-d757e4c642e6",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "AmG0tVdaL8SmnqWa",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Analyze Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Image": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8143b0db-4525-4db4-87cf-ee2fdb3d998f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "725f0c8dd9518df96cb7f8506fa76bd30c6b951e0b0d68936cb9180f73e3663c"
+  },
+  "id": "YrwaAGzSDgLtK9UC",
+  "tags": []
+}
