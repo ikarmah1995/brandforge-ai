@@ -20,7 +20,9 @@ Perfect for creating consistent branded visuals across LinkedIn, Instagram, and 
 ## 🔄 Workflow
 
 ```
-Form Upload → Extract to Base64 → Gemini 2.5 Flash (Analyze) → AI Agent (Prompt) → Gemini 3 Pro (Generate) → Convert to File → Google Drive (Save)
+<p align="center">
+  <img src="workflow-diagram.png" width="900" alt="BrandForge AI Workflow"/>
+</p>
 ```
 
 ---
