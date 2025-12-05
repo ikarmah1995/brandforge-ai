@@ -1,4 +1,6 @@
-# 🎨 BrandForge AI
+<p align="center">
+  <img src="banner.png" alt="BrandForge AI Banner"/>
+</p>
 
 > Transform ordinary photos into stunning, brand-consistent social media visuals using AI-powered double exposure effects.
 
