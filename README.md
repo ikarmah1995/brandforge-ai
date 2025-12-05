@@ -62,7 +62,7 @@ The AI generates structured JSON with brand copy included:
 {
   "headline": "SAILING BEYOND HORIZONS",
   "subheading": "Strategic Leadership Forged at Sea",
-  "bio_line": "Former Navy Lieutenant | Automation Specialist",
+  "bio_line": "Navy Theme | Automation Specialist",
   "cta": "Let's Connect",
   "transformation_style": "Ocean Explorer",
   "mood": "Commanding, disciplined, visionary",
